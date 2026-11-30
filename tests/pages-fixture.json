@@ -1,0 +1,10 @@
+{
+ "washer-not-draining": {
+  "head": "28a187f0ecf77e40875c9beeb989d872d659c912",
+  "main": "f27da8d31c186e26f4e4156551dff8271e442dab"
+ },
+ "kettle-not-heating": {
+  "head": "787759aecd5cd6caf4ef08bd2786aeafd9fc9af4",
+  "main": "d54ed5f917d4e6abdce9e78c5196d5258b021274"
+ }
+}
