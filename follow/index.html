@@ -58,9 +58,16 @@ footer{text-align:center;color:var(--mut);padding:36px 0 30px;font-size:.9rem}
 </div></header>
 <main class="w">
 <section>
-<h2>أحدث الفيديوهات</h2>
-<p class="sub">بتتحدّث تلقائيًا مع كل فيديو جديد.</p>
-<div class="g" id="vids"></div>
+<h2 id="vids-title">فيديوهات من القناة</h2>
+<p class="sub" id="vids-note">اختار فيديو من شروحات المهندس على يوتيوب.</p>
+<div class="g" id="vids">
+<a class="v" href="https://www.youtube.com/shorts/MXeZIluB-Xw" rel="noopener"><div class="t" style="background-image:url(https://i.ytimg.com/vi/MXeZIluB-Xw/hqdefault.jpg)"></div><h3>ماكينة القهوة بطيئة والقهوة خفيفة؟ راجع الجير وإعداد القوة</h3><p>2026-12-06</p></a>
+<a class="v" href="https://www.youtube.com/shorts/UV_Z81bWdl4" rel="noopener"><div class="t" style="background-image:url(https://i.ytimg.com/vi/UV_Z81bWdl4/hqdefault.jpg)"></div><h3>جهاز الأرز بيحرّق الأرز من تحت؟ المشكلة في نوع الأرز والمية</h3><p>2026-12-05</p></a>
+<a class="v" href="https://www.youtube.com/shorts/HbmZJJcy1d8" rel="noopener"><div class="t" style="background-image:url(https://i.ytimg.com/vi/HbmZJJcy1d8/hqdefault.jpg)"></div><h3>محضّر الطعام بيفصل في نص الشغل؟ ممكن تكون الأسباب دي #Shorts</h3><p>2026-12-04</p></a>
+<a class="v" href="https://www.youtube.com/shorts/K1aSONNzxeQ" rel="noopener"><div class="t" style="background-image:url(https://i.ytimg.com/vi/K1aSONNzxeQ/hqdefault.jpg)"></div><h3>لمبة الليد بترعش؟ نصائح من فيليبس هيو #Shorts</h3><p>2026-12-04</p></a>
+<a class="v" href="https://www.youtube.com/shorts/t949QH4FCg4" rel="noopener"><div class="t" style="background-image:url(https://i.ytimg.com/vi/t949QH4FCg4/hqdefault.jpg)"></div><h3>الغسالة بتهز وهي بتعصر؟ ممكن تكون الأسباب دي #Shorts</h3><p>2026-12-03</p></a>
+<a class="v" href="https://www.youtube.com/shorts/WZVIGnvp7Fg" rel="noopener"><div class="t" style="background-image:url(https://i.ytimg.com/vi/WZVIGnvp7Fg/hqdefault.jpg)"></div><h3>الدفاية بتفصل لوحدها؟ ممكن تكون الأسباب دي #Shorts</h3><p>2026-12-03</p></a>
+</div>
 </section>
 <section>
 <h2>تابعنا في كل مكان</h2>
@@ -77,23 +84,44 @@ footer{text-align:center;color:var(--mut);padding:36px 0 30px;font-size:.9rem}
 </main>
 <footer><div class="w">المهندس — شروحات أعطال الأجهزة المنزلية بالعربي، مجانًا.</div></footer>
 <script>
-var FALLBACK = [{"t": "ماكينة القهوة بطيئة والقهوة خفيفة؟ راجع الجير وإعداد القوة", "u": "https://www.youtube.com/shorts/MXeZIluB-Xw", "d": "2026-12-06"}, {"t": "جهاز الأرز بيحرّق الأرز من تحت؟ المشكلة في نوع الأرز والمية", "u": "https://www.youtube.com/shorts/UV_Z81bWdl4", "d": "2026-12-05"}, {"t": "محضّر الطعام بيفصل في نص الشغل؟ ممكن تكون الأسباب دي #Shorts", "u": "https://www.youtube.com/shorts/HbmZJJcy1d8", "d": "2026-12-04"}, {"t": "لمبة الليد بترعش؟ نصائح من فيليبس هيو #Shorts", "u": "https://www.youtube.com/shorts/K1aSONNzxeQ", "d": "2026-12-04"}, {"t": "الغسالة بتهز وهي بتعصر؟ ممكن تكون الأسباب دي #Shorts", "u": "https://www.youtube.com/shorts/t949QH4FCg4", "d": "2026-12-03"}, {"t": "الدفاية بتفصل لوحدها؟ ممكن تكون الأسباب دي #Shorts", "u": "https://www.youtube.com/shorts/WZVIGnvp7Fg", "d": "2026-12-03"}];
-function vid(u){var p=["/shorts/","/watch?v=","youtu.be/"];for(var i=0;i<p.length;i++){if(u.indexOf(p[i])>-1)return u.split(p[i])[1].split("&")[0].split("?")[0]}return ""}
-function render(items){
-  var g=document.getElementById("vids");g.innerHTML="";
-  items.forEach(function(it){
-    var a=document.createElement("a");a.className="v";a.href=it.u;a.rel="noopener";
-    var t=document.createElement("div");t.className="t";t.style.backgroundImage="url('https://i.ytimg.com/vi/"+vid(it.u)+"/hqdefault.jpg')";
-    var h=document.createElement("h3");h.textContent=it.t;
-    var p=document.createElement("p");p.textContent=it.d||"";
-    a.appendChild(t);a.appendChild(h);a.appendChild(p);g.appendChild(a);
-  });
+function videoId(value){
+  if(typeof value!=="string")return "";
+  var u;
+  try{u=new URL(value)}catch(e){return ""}
+  if(u.protocol!=="https:"||u.username||u.password||u.port)return "";
+  var id="";
+  if(u.hostname==="youtu.be")id=u.pathname.slice(1);
+  if(["youtube.com","www.youtube.com","m.youtube.com"].indexOf(u.hostname)!==-1){
+    if(u.pathname==="/watch")id=u.searchParams.get("v")||"";
+    else if(u.pathname.indexOf("/shorts/")===0)id=u.pathname.slice(8);
+  }
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";
 }
-render(FALLBACK);
-fetch("https://bishoynabilanis.github.io/mohandes-stats/data.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
-  var pl=(d.platforms||[]).filter(function(p){return p.id==="youtube"})[0];
-  var items=(pl&&pl.items||[]).slice(0,6).map(function(i){return {t:i.title,u:i.url,d:(i.date||"").slice(0,10)}}).filter(function(i){return i.u});
-  if(items.length)render(items);
+function render(items){
+  var fragment=document.createDocumentFragment();
+  for(var i=0;i<items.length;i++){
+    var it=items[i], id=it&&videoId(it.url);
+    if(!id||typeof it.title!=="string"||!it.title.trim()||(it.date!=null&&typeof it.date!=="string"))return false;
+    var a=document.createElement("a");a.className="v";a.href=it.url;a.rel="noopener";
+    var t=document.createElement("div");t.className="t";t.style.backgroundImage="url('https://i.ytimg.com/vi/"+id+"/hqdefault.jpg')";
+    var h=document.createElement("h3");h.textContent=it.title;
+    var p=document.createElement("p");p.textContent=(it.date||"").slice(0,10);
+    a.appendChild(t);a.appendChild(h);a.appendChild(p);fragment.appendChild(a);
+  }
+  document.getElementById("vids").replaceChildren(fragment);
+  return true;
+}
+fetch("https://bishoynabilanis.github.io/mohandes-stats/data.json",{cache:"no-store"}).then(function(r){
+  if(!r.ok)return null;
+  return r.json();
+}).then(function(d){
+  if(!d||!Array.isArray(d.platforms))return;
+  var pl=d.platforms.find(function(p){return p&&p.id==="youtube"});
+  if(!pl||!Array.isArray(pl.items)||!pl.items.length)return;
+  if(render(pl.items.slice(0,6))){
+    document.getElementById("vids-title").textContent="أحدث الفيديوهات";
+    document.getElementById("vids-note").textContent="بتتحدّث تلقائيًا مع كل فيديو جديد.";
+  }
 }).catch(function(){});
 </script>
 </body></html>
