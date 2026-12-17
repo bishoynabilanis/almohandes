@@ -51,6 +51,27 @@ footer{color:var(--mut);text-align:center;padding:24px 0 8px;font-size:.9rem}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(min-width:760px){.bar{display:none}body{padding-bottom:0}}
 @media(max-height:500px){.bar{position:static}body{padding-bottom:0}}
+@media print{
+  :root{--ink:#161616;--mut:#303030;--bg:#fff;--card:#fff;--line:#a0a0a0;--gold:#333;--gold2:#161616;--warn:#161616}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html,body{background:#fff;color:var(--ink)}
+  body{padding:0;overflow:visible;font-size:11pt;line-height:1.55}
+  body::before,.sitebar,.wave,.bar,.follow,a.back{display:none!important}
+  .w{max-width:none;padding:0}
+  header.top{padding:0 0 1.5mm}
+  .badge{display:block;background:none;backdrop-filter:none;border:0;padding:0;margin:0 0 1mm;font-size:9pt}
+  h1{background:none;color:var(--ink);-webkit-text-fill-color:currentColor;font-size:19pt;margin:0 0 2mm}
+  .lead{font-size:11pt;max-width:none}
+  .pg{background:#fff;backdrop-filter:none;border:1px solid var(--line);border-radius:0;padding:2mm 3mm;margin:2mm 0}
+  .pg h2{font-size:13pt;margin:0 0 1mm;break-after:avoid-page}
+  .pg h2::before{display:none}
+  .pg ul,.pg ol{margin:1.5mm 0 0}
+  .pg li{margin:.75mm 0;break-inside:avoid}
+  .pg li a{display:inline;min-height:0;padding:0;text-decoration:underline}
+  .note{margin:2mm 0 0}
+  .stop{border:2px solid #343434;border-inline-start-width:4px;break-inside:avoid-page}
+  footer{padding:1mm 0 0;font-size:9pt}
+}
 </style></head><body>
 <div class="sitebar"><div class="w"><a class="logo" href="../"><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></i>المهندس</a><a class="sub-btn" href="https://www.youtube.com/@BishoyNabil-Eng?sub_confirmation=1">اشترك</a></div></div>
 
