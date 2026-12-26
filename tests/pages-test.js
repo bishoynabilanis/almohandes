@@ -33,12 +33,18 @@ function stripVideoEntry(h, vid) {
   var before = h.slice(0, m.index).replace(/,\s*$/, '');
   return before + h.slice(m.index + m[0].length);
 }
+function stripOgImage(h, url) {
+  var tag = '<meta property="og:image" content="' + url + '">', i = h.indexOf(tag);
+  if (i < 0) return h;
+  return h.slice(0, i) + h.slice(i + tag.length);
+}
 function normalize(h, p) {
   var ig = fx[p].ignore || [];
   if (ig.indexOf('video') >= 0) {
     h = h.replace(/<section class="pg" id="video">(?:(?!<section)[\s\S])*?<\/section>/, '');
     h = stripVideoEntry(h, VIDEO[p]);
   }
+  if (fx[p].ogImage) h = stripOgImage(h, fx[p].ogImage);
   return h;
 }
 function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
@@ -56,6 +62,7 @@ PAGES.forEach(function (p) {
   var vo = (h.match(/\{[^{}]*"@type":\s*"VideoObject"[^{}]*\}/) || [''])[0];
   chk(vo.indexOf('"embedUrl"') >= 0 && vo.indexOf('/embed/' + vid) >= 0, p + ': VideoObject names the same video');
   if (fx[p].videoLink) chk(h.indexOf('href="https://www.youtube.com/watch?v=' + vid + '"') >= 0, p + ': direct link to the same video');
+  if (fx[p].ogImage) chk(h.indexOf('<meta property="og:image" content="' + fx[p].ogImage + '">') >= 0, p + ': share image is the page video, and only once');
   chk(/class="pg stop"/.test(h) && /(اوقف|وقّف)/.test(h), p + ': stop-and-call-a-technician section present');
   chk(!/(<form|<input|<textarea|contenteditable)/i.test(h), p + ': no free-text input');
   chk(!/(دقيق|ساع|ضمان|مضمون)/.test(main.replace(/<[^>]+>/g, ' ')), p + ': no time promise or guarantee words');
