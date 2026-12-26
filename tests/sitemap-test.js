@@ -43,11 +43,19 @@ Object.keys(entries).forEach(function (loc) {
   if (!block) return;
   chk(field(block, 'video:player_loc') === 'https://www.youtube.com/embed/' + emb, loc + ': player_loc is the embedded video');
   chk(vo.indexOf('/embed/' + emb + '"') >= 0, loc + ': page VideoObject names the embedded video');
-  ['name', 'description', 'thumbnailUrl'].forEach(function (k) {
-    var val = (vo.match(new RegExp('"' + k + '":\\s*"([^"]*)"')) || [])[1] || '';
-    chk(val !== '', loc + ': page VideoObject has ' + k);
+  var page = {};
+  ['name', 'description', 'thumbnailUrl', 'uploadDate'].forEach(function (k) {
+    page[k] = (vo.match(new RegExp('"' + k + '":\\s*"([^"]*)"')) || [])[1] || '';
+    chk(page[k] !== '', loc + ': page VideoObject has ' + k);
   });
-  chk(field(block, 'video:title') !== '' && field(block, 'video:description') !== '' && field(block, 'video:thumbnail_loc') !== '', loc + ': entry carries title, description and thumbnail');
+  // every entry field must equal the page's own value, character for character
+  chk(field(block, 'video:title') === page.name, loc + ': video:title equals the page VideoObject name');
+  chk(field(block, 'video:description') === page.description, loc + ': video:description equals the page VideoObject description');
+  chk(field(block, 'video:thumbnail_loc') === page.thumbnailUrl, loc + ': video:thumbnail_loc equals the page VideoObject thumbnailUrl');
+  var pub = field(block, 'video:publication_date');
+  chk(pub === page.uploadDate, loc + ': video:publication_date equals the page VideoObject uploadDate');
+  // W3C datetime with a zone, as the video sitemap format requires
+  chk(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/.test(pub), loc + ': publication_date is a zoned ISO 8601 date-time (' + pub + ')');
 });
 
 // the two fault pages are the ones with a public embedded video today
