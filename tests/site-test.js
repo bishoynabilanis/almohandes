@@ -23,7 +23,13 @@ var html = page();
  '<meta property="og:image"', '<html lang="ar" dir="rtl">', 'name="viewport"'].forEach(function (t) { chk(html.indexOf(t) >= 0, 'seo piece kept: ' + t.slice(0, 50)); });
 var ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/); var g = null;
 try { g = JSON.parse(ld[1])['@graph']; } catch (e) { }
-chk(g && g.filter(function (x) { return x['@type'] === 'VideoObject'; }).length === 3 && g.some(function (x) { return x['@type'] === 'Organization'; }), 'JSON-LD parses with Organization and 3 videos');
+chk(g && g.some(function (x) { return x['@type'] === 'Organization'; }), 'JSON-LD parses with the Organization');
+chk(g && g.filter(function (x) { return x['@type'] === 'VideoObject'; }).length === 0, 'JSON-LD: no VideoObject on a page with no embedded player');
+var list = (g || []).filter(function (x) { return x['@type'] === 'ItemList'; })[0];
+chk(list && list.itemListElement && list.itemListElement.length === 8 && list.itemListElement.every(function (e, i) {
+  return e['@type'] === 'ListItem' && e.position === i + 1 && e.name && /^https:\/\/www\.youtube\.com\/(watch\?v=|shorts\/)[A-Za-z0-9_-]{11}$/.test(e.url);
+}), 'JSON-LD: the video links are an ItemList of 8 named, positioned links');
+chk(list && list.itemListElement.every(function (e) { return html.indexOf('href="' + e.url + '"') >= 0; }), 'JSON-LD: every ItemList url is a real link on the page');
 ['https://www.youtube.com/@BishoyNabil-Eng', 'https://www.facebook.com/share/1G97dGe5D9/', 'https://www.tiktok.com/@bishoy.nabil80', 'https://www.instagram.com/almohandes.homecare/', 'https://www.pinterest.com/bishoyn023/', 'https://almohandes-eg.blogspot.com/',
  'https://www.youtube.com/watch?v=xdlNpc8Ezm0', 'https://www.youtube.com/shorts/1Fuf-yl8mB4', 'https://www.youtube.com/shorts/nOTtHZrgjL4', 'washer-not-draining/', 'kettle-not-heating/'].forEach(function (u) { chk(html.indexOf('href="' + u) >= 0, 'link kept: ' + u); });
 chk(html.indexOf('sub_confirmation=1') >= 0, 'subscribe bar link kept');
