@@ -26,10 +26,23 @@ try { g = JSON.parse(ld[1])['@graph']; } catch (e) { }
 chk(g && g.some(function (x) { return x['@type'] === 'Organization'; }), 'JSON-LD parses with the Organization');
 chk(g && g.filter(function (x) { return x['@type'] === 'VideoObject'; }).length === 0, 'JSON-LD: no VideoObject on a page with no embedded player');
 var list = (g || []).filter(function (x) { return x['@type'] === 'ItemList'; })[0];
-chk(list && list.itemListElement && list.itemListElement.length === 8 && list.itemListElement.every(function (e, i) {
-  return e['@type'] === 'ListItem' && e.position === i + 1 && e.name && /^https:\/\/www\.youtube\.com\/(watch\?v=|shorts\/)[A-Za-z0-9_-]{11}$/.test(e.url);
-}), 'JSON-LD: the video links are an ItemList of 8 named, positioned links');
-chk(list && list.itemListElement.every(function (e) { return html.indexOf('href="' + e.url + '"') >= 0; }), 'JSON-LD: every ItemList url is a real link on the page');
+/* The ItemList must mirror the video cards the page actually shows: every card link
+   once, in the page's order, with the card's own title. */
+var vidsBlock = (html.match(/<div class="vids">([\s\S]*?)\n<\/div>/) || [])[1] || '';
+var cards = [];
+vidsBlock.replace(/<a class="v" href="([^"]+)">[\s\S]*?<h3>([^<]+)<\/h3>/g, function (_, url, title) {
+  cards.push({ url: url, title: title.trim() });
+  return '';
+});
+chk(cards.length === 12, 'home shows 12 video cards (found ' + cards.length + ')');
+var items = (list && list.itemListElement) || [];
+chk(list && list.numberOfItems === cards.length && items.length === cards.length, 'JSON-LD: numberOfItems and itemListElement match the 12 cards');
+chk(items.length === cards.length && items.every(function (e, i) {
+  return e['@type'] === 'ListItem' && e.position === i + 1 && e.name === cards[i].title && e.url === cards[i].url;
+}), 'JSON-LD: every ItemList entry is the card at the same position, same title and url');
+var seen = {};
+items.forEach(function (e) { seen[e.url] = (seen[e.url] || 0) + 1; });
+chk(Object.keys(seen).length === cards.length && Object.keys(seen).every(function (u) { return seen[u] === 1; }), 'JSON-LD: every card link appears exactly once');
 ['https://www.youtube.com/@BishoyNabil-Eng', 'https://www.facebook.com/share/1G97dGe5D9/', 'https://www.tiktok.com/@bishoy.nabil80', 'https://www.instagram.com/almohandes.homecare/', 'https://www.pinterest.com/bishoyn023/', 'https://almohandes-eg.blogspot.com/',
  'https://www.youtube.com/watch?v=xdlNpc8Ezm0', 'https://www.youtube.com/shorts/1Fuf-yl8mB4', 'https://www.youtube.com/shorts/nOTtHZrgjL4', 'washer-not-draining/', 'kettle-not-heating/'].forEach(function (u) { chk(html.indexOf('href="' + u) >= 0, 'link kept: ' + u); });
 chk(html.indexOf('sub_confirmation=1') >= 0, 'subscribe bar link kept');
