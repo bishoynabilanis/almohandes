@@ -1,2 +1,33 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://bishoynabilanis.github.io/almohandes/</loc><lastmod>2026-12-06</lastmod></url><url><loc>https://bishoynabilanis.github.io/almohandes/washer-not-draining/</loc><lastmod>2026-11-28</lastmod></url><url><loc>https://bishoynabilanis.github.io/almohandes/kettle-not-heating/</loc><lastmod>2026-11-29</lastmod></url><url><loc>https://bishoynabilanis.github.io/almohandes/follow/</loc><lastmod>2026-12-26</lastmod></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://bishoynabilanis.github.io/almohandes/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://bishoynabilanis.github.io/almohandes/washer-not-draining/</loc>
+    <lastmod>2026-11-28</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://img.youtube.com/vi/nOTtHZrgjL4/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>الغسالة مش بتصرف؟ خطوات فحص آمنة</video:title>
+      <video:description>افصل الغسالة من الكهربا، بص على خرطوم الصرف، ونضّف فلتر الصرف اللي تحت قدّام قبل ما تكلم الفني.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/nOTtHZrgjL4</video:player_loc>
+      <video:publication_date>2026-11-24T10:19:36-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://bishoynabilanis.github.io/almohandes/kettle-not-heating/</loc>
+    <lastmod>2026-11-29</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://img.youtube.com/vi/1Fuf-yl8mB4/hqdefault.jpg</video:thumbnail_loc>
+      <video:title>الكاتل مش بيسخّن؟ خطوات فحص آمنة قبل زيارة الفني</video:title>
+      <video:description>فحوصات خارجية بسيطة للكاتل وعلامات الخطر اللي تستدعي وقف الاستخدام.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/1Fuf-yl8mB4</video:player_loc>
+      <video:publication_date>2026-11-23T03:51:57-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://bishoynabilanis.github.io/almohandes/follow/</loc>
+    <lastmod>2026-12-26</lastmod>
+  </url>
+</urlset>
