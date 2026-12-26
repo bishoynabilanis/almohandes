@@ -5,7 +5,8 @@
   "ignore": [
    "video"
   ],
-  "videoLink": true
+  "videoLink": true,
+  "ogImage": "https://img.youtube.com/vi/nOTtHZrgjL4/maxresdefault.jpg"
  },
  "kettle-not-heating": {
   "head": "787759aecd5cd6caf4ef08bd2786aeafd9fc9af4",
