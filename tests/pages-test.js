@@ -7,6 +7,7 @@ var http = require('http'), fs = require('fs'), path = require('path'), cp = req
 var root = path.join(__dirname, '..'), bad = process.env.PAGES_BAD, fails = 0, n = 0;
 var CHROME = process.env.CHROME || 'google-chrome', fx = JSON.parse(fs.readFileSync(path.join(__dirname, 'pages-fixture.json'), 'utf8'));
 var PAGES = ['washer-not-draining', 'kettle-not-heating'];
+var VIDEO = { 'washer-not-draining': 'nOTtHZrgjL4', 'kettle-not-heating': '1Fuf-yl8mB4' };
 function chk(c, m) { n++; if (!c) { fails++; console.log('FAIL: ' + m); } }
 function sha(s) { return crypto.createHash('sha1').update(s).digest('hex'); }
 function page(p) {
@@ -19,16 +20,42 @@ function page(p) {
   if (bad === '6') { s = s.replace('../fonts/kufi-regular.woff', '../fonts/nope.woff'); }
   return s;
 }
+/* A page's fixture may name blocks that were added on purpose after the hash was
+   taken ("ignore": ["video"]). Only those blocks are removed before hashing, so
+   every other change to the head or the article text still fails the check.
+   Both exclusions are structural and tied to the page's own video id: the JSON-LD
+   object is located by its own braces and must name this page's /embed/<id>, so
+   another graph entry - before or after it - is never swallowed, and the section
+   match refuses to run past a nested <section>. */
+function stripVideoEntry(h, vid) {
+  var m = h.match(new RegExp('\\{[^{}]*"@type":\\s*"VideoObject"[^{}]*/embed/' + vid + '"[^{}]*\\}'));
+  if (!m) return h;
+  var before = h.slice(0, m.index).replace(/,\s*$/, '');
+  return before + h.slice(m.index + m[0].length);
+}
+function normalize(h, p) {
+  var ig = fx[p].ignore || [];
+  if (ig.indexOf('video') >= 0) {
+    h = h.replace(/<section class="pg" id="video">(?:(?!<section)[\s\S])*?<\/section>/, '');
+    h = stripVideoEntry(h, VIDEO[p]);
+  }
+  return h;
+}
 function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
 function cr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
 var HTML = {};
 PAGES.forEach(function (p) {
-  var h = HTML[p] = page(p);
-  var pre = h.split('<style>')[0].replace('content="#0b0a10"', 'content="@@"');
+  var h = HTML[p] = page(p), hn = normalize(h, p);
+  var pre = hn.split('<style>')[0].replace('content="#0b0a10"', 'content="@@"');
   chk(sha(pre) === fx[p].head, p + ': title, meta and JSON-LD unchanged');
-  var main = h.split('<main>')[1].split('</main>')[0];
+  var main = hn.split('<main>')[1].split('</main>')[0];
   chk(sha(main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) === fx[p].main, p + ': article text unchanged');
   chk(h.indexOf('<link rel="canonical" href="https://bishoynabilanis.github.io/almohandes/' + p + '/">') >= 0, p + ': canonical');
+  var vid = VIDEO[p];
+  chk(h.indexOf('id="video"') >= 0 && h.indexOf('https://www.youtube.com/embed/' + vid) >= 0, p + ': the fault video is embedded (' + vid + ')');
+  var vo = (h.match(/\{[^{}]*"@type":\s*"VideoObject"[^{}]*\}/) || [''])[0];
+  chk(vo.indexOf('"embedUrl"') >= 0 && vo.indexOf('/embed/' + vid) >= 0, p + ': VideoObject names the same video');
+  if (fx[p].videoLink) chk(h.indexOf('href="https://www.youtube.com/watch?v=' + vid + '"') >= 0, p + ': direct link to the same video');
   chk(/class="pg stop"/.test(h) && /(اوقف|وقّف)/.test(h), p + ': stop-and-call-a-technician section present');
   chk(!/(<form|<input|<textarea|contenteditable)/i.test(h), p + ': no free-text input');
   chk(!/(دقيق|ساع|ضمان|مضمون)/.test(main.replace(/<[^>]+>/g, ' ')), p + ': no time promise or guarantee words');
