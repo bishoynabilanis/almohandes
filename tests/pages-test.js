@@ -22,12 +22,22 @@ function page(p) {
 }
 /* A page's fixture may name blocks that were added on purpose after the hash was
    taken ("ignore": ["video"]). Only those blocks are removed before hashing, so
-   every other change to the head or the article text still fails the check. */
+   every other change to the head or the article text still fails the check.
+   Both exclusions are structural and tied to the page's own video id: the JSON-LD
+   object is located by its own braces and must name this page's /embed/<id>, so
+   another graph entry - before or after it - is never swallowed, and the section
+   match refuses to run past a nested <section>. */
+function stripVideoEntry(h, vid) {
+  var m = h.match(new RegExp('\\{[^{}]*"@type":\\s*"VideoObject"[^{}]*/embed/' + vid + '"[^{}]*\\}'));
+  if (!m) return h;
+  var before = h.slice(0, m.index).replace(/,\s*$/, '');
+  return before + h.slice(m.index + m[0].length);
+}
 function normalize(h, p) {
   var ig = fx[p].ignore || [];
   if (ig.indexOf('video') >= 0) {
-    h = h.replace(/<section class="pg" id="video">[\s\S]*?<\/section>/, '');
-    h = h.replace(/,\s*\n\{"@type":"VideoObject"[\s\S]*?\}\]\}/, ']}');
+    h = h.replace(/<section class="pg" id="video">(?:(?!<section)[\s\S])*?<\/section>/, '');
+    h = stripVideoEntry(h, VIDEO[p]);
   }
   return h;
 }
