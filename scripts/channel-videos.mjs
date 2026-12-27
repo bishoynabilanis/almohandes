@@ -256,6 +256,32 @@ async function main() {
 
   const home = updateItemList(spliceCards(read(HOME), want.home.map(homeCard), HOME), want.home, HOME);
   const follow = spliceCards(read(FOLLOW), want.follow.map(followCard), FOLLOW);
+
+  /* Write only when something a reader sees has changed. A run that finds the same
+     entries must leave the tree exactly as it found it: rewriting the snapshot's
+     fetchedAt alone would make an empty commit every time the schedule fired. */
+  let before = null;
+  try {
+    before = JSON.parse(read(SNAPSHOT));
+  } catch (e) {
+    before = null;
+  }
+  const sameEntries = before && JSON.stringify(before.entries) === JSON.stringify(entries);
+  const sameShape = before && before.homeCount === HOME_COUNT &&
+    before.followCount === FOLLOW_COUNT && JSON.stringify(before.homeExtra) === JSON.stringify(HOME_EXTRA);
+  const pagesSame = read(HOME) === home && read(FOLLOW) === follow;
+  if (sameEntries && sameShape && pagesSame) {
+    console.log('channel-videos: the feed has not moved (' + entries.length + ' entries, newest ' + entries[0].date + '); nothing written');
+    return;
+  }
+  if (before && !sameEntries) {
+    const had = new Set(before.entries.map((e) => e.id));
+    const fresh = entries.filter((e) => !had.has(e.id));
+    const gone = before.entries.filter((e) => !entries.some((n) => n.id === e.id));
+    if (fresh.length) console.log('channel-videos: new in the feed: ' + fresh.map((e) => e.date + ' ' + e.title).join(' | '));
+    if (gone.length) console.log('channel-videos: no longer in the feed: ' + gone.map((e) => e.id).join(', '));
+  }
+
   write(HOME, home);
   write(FOLLOW, follow);
   write(SNAPSHOT, JSON.stringify({
