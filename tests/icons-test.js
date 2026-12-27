@@ -26,6 +26,11 @@ chk(/^<svg[^>]*viewBox="0 0 64 64"/.test(svg), 'the icon is an SVG with a 64x64 
 chk(/<path d="M[^"]{40,}"/.test(svg), 'the mark is a vector path');
 chk(svg.indexOf('<text') < 0, 'the mark is not text: it must not depend on the viewer\'s fonts');
 chk(/<linearGradient/.test(svg), 'the icon keeps the site\'s gradient');
+/* The mark must be the one the site already shows, not a new logo: its path is the
+   header's own wrench, character for character. */
+var markPath = (svg.match(/<path d="([^"]+)"/) || [])[1];
+chk(!!markPath && fs.readFileSync(path.join(root, 'index.html'), 'utf8').indexOf(markPath) >= 0,
+  'the icon draws the same mark as the header');
 chk(!/href=|url\(\s*["']?https?:/.test(svg), 'the icon fetches nothing: every shape is inline');
 chk((svg.match(/http/g) || []).length === (svg.match(/www\.w3\.org/g) || []).length, 'the only URLs in it are the SVG namespace declarations');
 chk(svg.length < 4096, 'the icon is small enough to fetch on every page (' + svg.length + ' bytes)');
