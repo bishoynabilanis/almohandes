@@ -1,5 +1,5 @@
 /* almohandes inner pages (washer, kettle). Run: node tests/pages-test.js
-   PAGES_BAD=1..7 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path, 7 a share title that disagrees with og:title).
+   PAGES_BAD=1..7 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path, 7 a share title that disagrees with og:title, 8 the Facebook link back on a share URL).
    Content check: the visible article text and the head above the first <style> (title, description, canonical, og/robots, JSON-LD) must equal the pre-redesign pages (hashes in tests/pages-fixture.json).
    Render: real headless Chrome in an iframe at the exact width (390, 768, 1280). */
 'use strict';
@@ -19,6 +19,7 @@ function page(p) {
   if (bad === '5') { s = s.replace('--mut:#a79f92', '--mut:#4a4540'); }
   if (bad === '6') { s = s.replace('../fonts/kufi-regular.woff', '../fonts/nope.woff'); }
   if (bad === '7') { s = s.replace('<meta name="twitter:title" content="', '<meta name="twitter:title" content="X'); }
+  if (bad === '8') { s = s.replace(/https:\/\/www\.facebook\.com\/BishoyNabilEng/g, 'https://www.facebook.com/share/1G97dGe5D9/'); }
   return s;
 }
 /* A page's fixture may name blocks that were added on purpose after the hash was
@@ -90,6 +91,7 @@ PAGES.forEach(function (p) {
   chk(!/(<form|<input|<textarea|contenteditable)/i.test(h), p + ': no free-text input');
   chk(!/(دقيق|ساع|ضمان|مضمون)/.test(main.replace(/<[^>]+>/g, ' ')), p + ': no time promise or guarantee words');
   chk(h.indexOf('href="../"') >= 0 && h.indexOf('sub_confirmation=1') >= 0 && (h.match(/rel="noopener me"/g) || []).length === 6, p + ': home link, subscribe bar, six follow links');
+  chk(h.indexOf('href="https://www.facebook.com/BishoyNabilEng"') >= 0 && h.indexOf('facebook.com/share/') < 0, p + ': the Facebook link is the page address');
   (h.match(/url\((?!["']?(?:data|https?):)[^)]+\)/g) || []).forEach(function (u) { var f = u.replace(/^url\(["']?|["']?\)$/g, ''); chk(fs.existsSync(path.join(root, p, f)), p + ': local file exists ' + f); });
   function v(name) { var m = h.match(new RegExp('--' + name + ':(#[0-9a-fA-F]{6})')); return m ? m[1] : '#000000'; }
   [['ink', v('bg')], ['ink', '#17161b'], ['mut', v('bg')], ['mut', '#17161b'], ['gold2', v('bg')], ['warn', '#241a1c']].forEach(function (q) { chk(cr(v(q[0]), q[1]) >= 4.5, p + ': contrast ' + q[0] + ' on ' + q[1] + ' = ' + cr(v(q[0]), q[1]).toFixed(1)); });
