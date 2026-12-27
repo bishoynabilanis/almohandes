@@ -1,6 +1,6 @@
 /* almohandes inner pages (washer, kettle). Run: node tests/pages-test.js
    PAGES_BAD=1..7 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path, 7 a share title that disagrees with og:title).
-   Content check: the visible article text and the head (title, meta, JSON-LD) must equal the pre-redesign pages (hashes in tests/pages-fixture.json).
+   Content check: the visible article text and the head above the first <style> (title, description, canonical, og/robots, JSON-LD) must equal the pre-redesign pages (hashes in tests/pages-fixture.json).
    Render: real headless Chrome in an iframe at the exact width (390, 768, 1280). */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process'), crypto = require('crypto');
@@ -61,7 +61,10 @@ var HTML = {};
 PAGES.forEach(function (p) {
   var h = HTML[p] = page(p), hn = normalize(h, p);
   var pre = hn.split('<style>')[0].replace('content="#0b0a10"', 'content="@@"');
-  chk(sha(pre) === fx[p].head, p + ': title, meta and JSON-LD unchanged');
+  /* The hash covers the head up to the first <style> - the title, the description, the
+     canonical, og/robots and the JSON-LD - not the stylesheet below it, and not the
+     twitter tags or the page's own og:image, which are stripped above. */
+  chk(sha(pre) === fx[p].head, p + ': head above the first <style> unchanged');
   var main = hn.split('<main>')[1].split('</main>')[0];
   chk(sha(main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) === fx[p].main, p + ': article text unchanged');
   chk(h.indexOf('<link rel="canonical" href="https://bishoynabilanis.github.io/almohandes/' + p + '/">') >= 0, p + ': canonical');
