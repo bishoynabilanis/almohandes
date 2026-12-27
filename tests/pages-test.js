@@ -1,5 +1,5 @@
 /* almohandes inner pages (washer, kettle). Run: node tests/pages-test.js
-   PAGES_BAD=1..6 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path).
+   PAGES_BAD=1..7 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path, 7 a share title that disagrees with og:title).
    Content check: the visible article text and the head (title, meta, JSON-LD) must equal the pre-redesign pages (hashes in tests/pages-fixture.json).
    Render: real headless Chrome in an iframe at the exact width (390, 768, 1280). */
 'use strict';
@@ -18,6 +18,7 @@ function page(p) {
   if (bad === '4') { s = s.replace('a.back{display:inline-flex;align-items:center;min-height:44px', 'a.back{display:inline-flex;align-items:center;min-height:28px'); }
   if (bad === '5') { s = s.replace('--mut:#a79f92', '--mut:#4a4540'); }
   if (bad === '6') { s = s.replace('../fonts/kufi-regular.woff', '../fonts/nope.woff'); }
+  if (bad === '7') { s = s.replace('<meta name="twitter:title" content="', '<meta name="twitter:title" content="X'); }
   return s;
 }
 /* A page's fixture may name blocks that were added on purpose after the hash was
@@ -38,6 +39,12 @@ function stripOgImage(h, url) {
   if (i < 0) return h;
   return h.slice(0, i) + h.slice(i + tag.length);
 }
+/* The share tags are declared from the page's own og values, so they are stripped
+   before the head hash: the hash still proves every other head byte is untouched,
+   and the checks below prove the twitter tags equal the og ones. */
+function stripTwitter(h) {
+  return h.replace(/<meta name="twitter:[^"]*" content="[^"]*">/g, '');
+}
 function normalize(h, p) {
   var ig = fx[p].ignore || [];
   if (ig.indexOf('video') >= 0) {
@@ -45,6 +52,7 @@ function normalize(h, p) {
     h = stripVideoEntry(h, VIDEO[p]);
   }
   if (fx[p].ogImage) h = stripOgImage(h, fx[p].ogImage);
+  h = stripTwitter(h);
   return h;
 }
 function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
@@ -63,6 +71,12 @@ PAGES.forEach(function (p) {
   chk(vo.indexOf('"embedUrl"') >= 0 && vo.indexOf('/embed/' + vid) >= 0, p + ': VideoObject names the same video');
   if (fx[p].videoLink) chk(h.indexOf('href="https://www.youtube.com/watch?v=' + vid + '"') >= 0, p + ': direct link to the same video');
   if (fx[p].ogImage) chk(h.indexOf('<meta property="og:image" content="' + fx[p].ogImage + '">') >= 0, p + ': share image is the page video, and only once');
+  chk(h.indexOf('<meta name="twitter:card" content="summary_large_image">') >= 0, p + ': share card type declared');
+  ['title', 'description', 'image'].forEach(function (k) {
+    var tw = (h.match(new RegExp('<meta name="twitter:' + k + '" content="([^"]*)">')) || [])[1];
+    var ogv = (h.match(new RegExp('<meta property="og:' + k + '" content="([^"]*)">')) || [])[1];
+    chk(!!tw && !!ogv && tw === ogv, p + ': twitter:' + k + ' equals og:' + k);
+  });
   chk(/class="pg stop"/.test(h) && /(اوقف|وقّف)/.test(h), p + ': stop-and-call-a-technician section present');
   chk(!/(<form|<input|<textarea|contenteditable)/i.test(h), p + ': no free-text input');
   chk(!/(دقيق|ساع|ضمان|مضمون)/.test(main.replace(/<[^>]+>/g, ' ')), p + ': no time promise or guarantee words');

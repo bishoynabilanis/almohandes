@@ -8,7 +8,8 @@
 
    VIDEOS_BAD=1..6 must FAIL
      (1 a title changed, 2 a link changed, 3 a date changed, 4 a card dropped,
-      5 the ItemList count changed, 6 a card repeated). */
+      5 the ItemList count changed, 6 a card repeated,
+      7 the follow page's share description disagrees with its og:description). */
 'use strict';
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..'), bad = process.env.VIDEOS_BAD, fails = 0, n = 0;
@@ -52,6 +53,14 @@ chk(snap.followCount === 6, 'the follow page still shows the six cards its own s
 
 /* the follow page: the whole feed, in the feed's order */
 var follow = read('follow/index.html'), followCards = cards(follow);
+if (bad === '7') { follow = follow.replace('<meta name="twitter:description" content="', '<meta name="twitter:description" content="X'); }
+/* The follow page's share tags must be declared and equal its own og values. */
+chk(follow.indexOf('<meta name="twitter:card" content="summary_large_image">') >= 0, 'follow: share card type declared');
+['title', 'description', 'image'].forEach(function (k) {
+  var tw = (follow.match(new RegExp('<meta name="twitter:' + k + '" content="([^"]*)">')) || [])[1];
+  var ogv = (follow.match(new RegExp('<meta property="og:' + k + '" content="([^"]*)">')) || [])[1];
+  chk(!!tw && !!ogv && tw === ogv, 'follow: twitter:' + k + ' equals og:' + k);
+});
 chk(followCards && followCards.length === followWant.length, 'follow page shows the newest feed entries (' + (followCards ? followCards.length : 'no marker pair') + ' of ' + followWant.length + ')');
 if (bad === '4' && followCards) { followCards = followCards.slice(0, -1); }
 if (bad === '6' && followCards) { followCards = followCards.concat([followCards[0]]); }
