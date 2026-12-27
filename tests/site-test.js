@@ -1,5 +1,5 @@
 /* almohandes home checks. Run: node tests/site-test.js
-   SITE_BAD=1..7 must FAIL (1 canonical gone, 2 a link dropped, 3 time promise added, 4 tiny text, 5 small tap target, 6 low contrast, 7 a guarantee with an attached preposition).
+   SITE_BAD=1..8 must FAIL (1 canonical gone, 2 a link dropped, 3 time promise added, 4 tiny text, 5 small tap target, 6 low contrast, 7 a guarantee with an attached preposition, 8 a share title that disagrees with og:title).
    Static checks first (SEO, links, content rules, local files, contrast), then a real headless Chrome render at 390, 768 and 1280. */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -15,6 +15,7 @@ function page() {
   if (bad === '5') { s = s.replace('.chips a{min-height:44px', '.chips a{min-height:30px'); }
   if (bad === '6') { s = s.replace('--mut:#a79f92', '--mut:#4a4540'); }
   if (bad === '7') { s = s.replace('الأمثلة توضيحية', 'بضمان سنة كاملة'); }
+  if (bad === '8') { s = s.replace('<meta name="twitter:title" content="', '<meta name="twitter:title" content="X'); }
   return s;
 }
 var html = page();
@@ -51,6 +52,12 @@ chk(Object.keys(seen).length === cards.length && Object.keys(seen).every(functio
    day the feed's newest twelve did not include them. Their guide pages, and the videos
    on them, are still linked above. tests/videos-test.js proves the cards match the feed. */
 chk(html.indexOf('sub_confirmation=1') >= 0, 'subscribe bar link kept');
+chk(html.indexOf('<meta name="twitter:card" content="summary_large_image">') >= 0, 'share card type declared');
+['title', 'description'].forEach(function (k) {
+  var tw = (html.match(new RegExp('<meta name="twitter:' + k + '" content="([^"]*)">')) || [])[1];
+  var ogv = (html.match(new RegExp('<meta property="og:' + k + '" content="([^"]*)">')) || [])[1];
+  chk(!!tw && !!ogv && tw === ogv, 'twitter:' + k + ' equals og:' + k);
+});
 var follow = (html.match(/rel="noopener me"/g) || []).length; chk(follow === 6, 'six follow links with rel=me (found ' + follow + ')');
 /* content rules */
 var text = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
