@@ -37,7 +37,7 @@ LINKS.forEach(function (u) {
 var hrefs = (HTML.match(/href="([^"]+)"/g) || []).map(function (h) { return h.slice(6, -1); });
 var assets = (HTML.match(/url\(([^)]+)\)/g) || []).map(function (h) { return h.slice(4, -1); });
 var internal = hrefs.concat(assets).filter(function (u) { return u.charAt(0) === '/' || !/^[a-z]+:/i.test(u); });
-chk(internal.length === 6, 'six internal references (the logo, four links and two font files, nothing relative) - found ' + internal.length);
+chk(internal.length === 8, 'eight internal references (the logo, four links, two font files, the icon and the touch icon, nothing relative) - found ' + internal.length);
 chk(internal.every(function (u) { return u.indexOf('/almohandes/') === 0; }), 'every internal reference is an absolute /almohandes/ path: ' + internal.filter(function (u) { return u.indexOf('/almohandes/') !== 0; }).join(','));
 /* Every internal reference must exist on disk, resolved from the site root. */
 internal.forEach(function (u) {

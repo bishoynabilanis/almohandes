@@ -45,6 +45,11 @@ function stripOgImage(h, url) {
 function stripTwitter(h) {
   return h.replace(/<meta name="twitter:[^"]*" content="[^"]*">/g, '');
 }
+/* The icon links are declared on every page and are covered by tests/icons-test.js;
+   they are stripped here so the head hash keeps describing everything else. */
+function stripIcons(h) {
+  return h.replace(/<link rel="icon"[^>]*>|<link rel="apple-touch-icon"[^>]*>/g, '');
+}
 function normalize(h, p) {
   var ig = fx[p].ignore || [];
   if (ig.indexOf('video') >= 0) {
@@ -53,6 +58,7 @@ function normalize(h, p) {
   }
   if (fx[p].ogImage) h = stripOgImage(h, fx[p].ogImage);
   h = stripTwitter(h);
+  h = stripIcons(h);
   return h;
 }
 function lum(h) { var c = [1, 3, 5].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
