@@ -1,6 +1,7 @@
 /* almohandes home checks. Run: node tests/site-test.js
    SITE_BAD=1..8 must FAIL (1 canonical gone, 2 a link dropped, 3 time promise added, 4 tiny text, 5 small tap target, 6 low contrast, 7 a guarantee with an attached preposition, 8 a share title that disagrees with og:title,
-   9 a share image that disagrees with og:image, 10 the Facebook page link back to a share URL).
+   9 a share image that disagrees with og:image, 10 the Facebook page link back to a share URL,
+   11 the body font no longer preloaded).
    Static checks first (SEO, links, content rules, local files, contrast), then a real headless Chrome render at 390, 768 and 1280. */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -19,6 +20,7 @@ function page() {
   if (bad === '8') { s = s.replace('<meta name="twitter:title" content="', '<meta name="twitter:title" content="X'); }
   if (bad === '9') { s = s.replace('<meta name="twitter:image" content="https://img.youtube.com/vi/xdlNpc8Ezm0/maxresdefault.jpg">', '<meta name="twitter:image" content="https://img.youtube.com/vi/xdlNpc8Ezm0/hqdefault.jpg">'); }
   if (bad === '10') { s = s.replace(/https:\/\/www\.facebook\.com\/BishoyNabilEng/g, 'https://www.facebook.com/share/1G97dGe5D9/'); }
+  if (bad === '11') { s = s.replace('<link rel="preload" as="font" type="font/woff" href="/almohandes/fonts/kufi-regular.woff" crossorigin>', ''); }
   return s;
 }
 var html = page();
@@ -55,6 +57,11 @@ chk(Object.keys(seen).length === cards.length && Object.keys(seen).every(functio
    day the feed's newest twelve did not include them. Their guide pages, and the videos
    on them, are still linked above. tests/videos-test.js proves the cards match the feed. */
 chk(html.indexOf('sub_confirmation=1') >= 0, 'subscribe bar link kept');
+/* The body font is fetched before layout instead of after it: one preload, the regular
+   face only, so the bold one never competes with the first paint. */
+chk(html.indexOf('<link rel="preload" as="font" type="font/woff" href="/almohandes/fonts/kufi-regular.woff" crossorigin>') >= 0, 'the body font is preloaded');
+chk((html.match(/rel="preload"/g) || []).length === 1, 'exactly one preload on the page');
+chk(html.indexOf('kufi-bold.woff" crossorigin>') < 0, 'the bold face is not preloaded');
 /* The Facebook link is the page itself, not a share URL that redirects to it with
    tracking parameters. The same address is what the entity declaration names. */
 chk(html.indexOf('facebook.com/share/') < 0, 'no Facebook share link on the page');

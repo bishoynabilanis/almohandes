@@ -11,7 +11,8 @@
       5 the ItemList count changed, 6 a card repeated,
       7 the follow page's share description disagrees with its og:description,
       8 the featured card pointing at a video the grid already shows,
-      9 the follow page's Facebook link back on a share URL). */
+      9 the follow page's Facebook link back on a share URL,
+      10 the follow page's font preload gone). */
 'use strict';
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..'), bad = process.env.VIDEOS_BAD, fails = 0, n = 0;
@@ -57,8 +58,10 @@ chk(snap.followCount === 6, 'the follow page still shows the six cards its own s
 var follow = read('follow/index.html'), followCards = cards(follow);
 if (bad === '7') { follow = follow.replace('<meta name="twitter:description" content="', '<meta name="twitter:description" content="X'); }
 if (bad === '9') { follow = follow.replace(/https:\/\/www\.facebook\.com\/BishoyNabilEng/g, 'https://www.facebook.com/share/1G97dGe5D9/'); }
+if (bad === '10') { follow = follow.replace('<link rel="preload" as="font" type="font/woff" href="/almohandes/fonts/kufi-regular.woff" crossorigin>', ''); }
 /* The follow page's share tags must be declared and equal its own og values. */
 chk(follow.indexOf('https://www.facebook.com/BishoyNabilEng') >= 0 && follow.indexOf('facebook.com/share/') < 0, 'follow: the Facebook link is the page address');
+chk(follow.indexOf('<link rel="preload" as="font" type="font/woff" href="/almohandes/fonts/kufi-regular.woff" crossorigin>') >= 0, 'follow: the body font is preloaded');
 chk(follow.indexOf('<meta name="twitter:card" content="summary_large_image">') >= 0, 'follow: share card type declared');
 ['title', 'description', 'image'].forEach(function (k) {
   var tw = (follow.match(new RegExp('<meta name="twitter:' + k + '" content="([^"]*)">')) || [])[1];
