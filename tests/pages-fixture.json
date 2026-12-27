@@ -10,7 +10,8 @@
   },
   "kettle-not-heating": {
     "head": "713b955f9ade6e93fdebd67fa34a865a97fd85d6",
-    "main": "bb17ab955b241804be73d4ad3b1dcd8d6e131f05",
-    "ogImage": "https://img.youtube.com/vi/1Fuf-yl8mB4/maxresdefault.jpg"
+    "main": "2d4f9eb3db939d3af83941401c4a19917880c56c",
+    "ogImage": "https://img.youtube.com/vi/1Fuf-yl8mB4/maxresdefault.jpg",
+    "videoLink": true
   }
 }
