@@ -92,7 +92,11 @@ var srv = http.createServer(function (q, res) {
   var fm = u.match(/^\/__f\/(\d+)$/);
   if (fm) { res.writeHead(200, { 'content-type': MIME['.html'] }); res.end('<!doctype html><body style="margin:0"><iframe src="/" style="border:0;width:' + fm[1] + 'px;height:1800px"></iframe><script>addEventListener("message",function(e){document.documentElement.setAttribute("data-probe",e.data);});</script></body>'); return; }
   var full = path.join(root, u.slice(1));
-  if (u.indexOf('..') >= 0 || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end(); return; }
+  if (u.indexOf('..') >= 0 || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+    /* GitHub Pages serves the site's own 404.html, with a 404 status, for any path it
+       does not have; the local server has to behave the same or the page is never
+       exercised. Never for /404.html itself, which is served as a normal file. */
+    res.writeHead(404, { 'content-type': MIME['.html'] }); res.end(fs.readFileSync(path.join(root, '404.html'))); return; }
   var body = u === '/index.html' ? Buffer.from(html.replace('</body>', PROBE + '</body>')) : fs.readFileSync(full);
   res.writeHead(200, { 'content-type': MIME[path.extname(u)] || 'application/octet-stream' }); res.end(body);
 });

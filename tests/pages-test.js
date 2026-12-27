@@ -84,7 +84,11 @@ var srv = http.createServer(function (q, res) {
   var pm = u.match(/^\/([a-z-]+)\/$/);
   if (pm && HTML[pm[1]]) { res.writeHead(200, { 'content-type': MIME['.html'] }); res.end(HTML[pm[1]].replace('</body>', PROBE + '</body>')); return; }
   var full = path.join(root, u.slice(1));
-  if (u.indexOf('..') >= 0 || !fs.existsSync(full) || fs.statSync(full).isDirectory()) { res.writeHead(404); res.end(); return; }
+  if (u.indexOf('..') >= 0 || !fs.existsSync(full) || fs.statSync(full).isDirectory()) {
+    /* GitHub Pages serves the site's own 404.html, with a 404 status, for any path it
+       does not have; the local server has to behave the same or the page is never
+       exercised. Never for /404.html itself, which is served as a normal file. */
+    res.writeHead(404, { 'content-type': MIME['.html'] }); res.end(fs.readFileSync(path.join(root, '404.html'))); return; }
   res.writeHead(200, { 'content-type': MIME[path.extname(u)] || 'application/octet-stream' }); res.end(fs.readFileSync(full));
 });
 function dump(url) {
