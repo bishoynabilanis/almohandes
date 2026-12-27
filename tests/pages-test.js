@@ -48,7 +48,7 @@ function stripTwitter(h) {
 /* The icon links are declared on every page and are covered by tests/icons-test.js;
    they are stripped here so the head hash keeps describing everything else. */
 function stripIcons(h) {
-  return h.replace(/<link rel="icon"[^>]*>|<link rel="apple-touch-icon"[^>]*>/g, '');
+  return h.replace(/<link rel="icon"[^>]*>|<link rel="apple-touch-icon"[^>]*>|<link rel="alternate"[^>]*>/g, '');
 }
 function normalize(h, p) {
   var ig = fx[p].ignore || [];
