@@ -2,11 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://bishoynabilanis.github.io/almohandes/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
   <url>
     <loc>https://bishoynabilanis.github.io/almohandes/washer-not-draining/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <video:video>
       <video:thumbnail_loc>https://img.youtube.com/vi/nOTtHZrgjL4/hqdefault.jpg</video:thumbnail_loc>
       <video:title>الغسالة مش بتصرف؟ خطوات فحص آمنة</video:title>
@@ -17,7 +17,7 @@
   </url>
   <url>
     <loc>https://bishoynabilanis.github.io/almohandes/kettle-not-heating/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <video:video>
       <video:thumbnail_loc>https://img.youtube.com/vi/1Fuf-yl8mB4/hqdefault.jpg</video:thumbnail_loc>
       <video:title>الكاتل مش بيسخّن؟ خطوات فحص آمنة قبل زيارة الفني</video:title>
@@ -28,6 +28,6 @@
   </url>
   <url>
     <loc>https://bishoynabilanis.github.io/almohandes/follow/</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
   </url>
 </urlset>
