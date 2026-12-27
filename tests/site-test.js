@@ -61,7 +61,7 @@ chk(text.indexOf('من برّه') >= 0 && text.indexOf('للفني المؤهل'
    "بمساعدة", so this check rang on every run and stopped meaning anything. The stem is
    matched at the start of a word with its common inflections, which still catches
    "دقيقة" and "ساعة" but not a word that merely contains those letters. */
-var TIME_WORD = /^(?:و|ف|ب|ل|ك)?(?:ال)?(?:دقيق|دقائق|ساع|ساعات|ثوان|ثاني|فور(?:ا|ي|ية)(?!\p{L})|ضمان|مضمون)/u;
+var TIME_WORD = /^(?:و|ف|ب|ل|ك)?(?:ال)?(?:دقيق|دقائق|ساع(?!د)|ساعات|ثوان|ثاني|ضمان|مضمون|فور(?:ا|ي|ية)?$)/;
 /* Harakat and tatweel are removed first: the standard spelling of "فورًا" carries the
    tanwin, and keeping it inside the word would hide the very promise this looks for.
    The prefix group covers the attached و/ف/ب/ل/ك, so "بضمان" and "بالضمان" are caught
