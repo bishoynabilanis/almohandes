@@ -9,7 +9,8 @@
    VIDEOS_BAD=1..6 must FAIL
      (1 a title changed, 2 a link changed, 3 a date changed, 4 a card dropped,
       5 the ItemList count changed, 6 a card repeated,
-      7 the follow page's share description disagrees with its og:description). */
+      7 the follow page's share description disagrees with its og:description,
+      8 the featured card pointing at a video the grid already shows). */
 'use strict';
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..'), bad = process.env.VIDEOS_BAD, fails = 0, n = 0;
@@ -48,7 +49,7 @@ chk(snap.entries.every(function (e) { return /^[A-Za-z0-9_-]{11}$/.test(e.id); }
 chk(snap.entries.every(function (e) { return /^\d{4}-\d{2}-\d{2}T/.test(e.published) && e.date === e.published.slice(0, 10); }), 'every snapshot entry has a publish time and the date it gives');
 chk(new Set(snap.entries.map(function (e) { return e.id; })).size === snap.entries.length, 'the snapshot repeats no video');
 chk(snap.entries.every(function (e, i, a) { return i === 0 || a[i - 1].published >= e.published; }), 'the snapshot is newest first, as the feed is');
-chk(snap.homeCount === 12 && extra.length === 1, 'the home page still shows its twelve cards, one of them the explainer');
+chk(snap.homeCount === 12 && extra.length === 0, 'the home page still shows twelve cards, all of them from the feed');
 chk(snap.followCount === 6, 'the follow page still shows the six cards its own script renders');
 
 /* the follow page: the whole feed, in the feed's order */
@@ -80,6 +81,18 @@ followWant.forEach(function (e, i) {
 
 /* the home page: the newest feed entries, then the explainer the page has always shown */
 var home = read('index.html'), homeCards = cards(home);
+if (bad === '8') home = home.replace(/(<a class="feat" href="https:\/\/www\.youtube\.com\/watch\?v=)[A-Za-z0-9_-]{11}/, '$1P3jmYvTTVdw');
+/* The featured card at the top is a video of its own, so it must not be one of the grid
+   cards: the page would be showing the same video twice, and the grid would be spending
+   a slot on a repeat. */
+var heroId = (home.match(/<a class="feat" href="https:\/\/www\.youtube\.com\/watch\?v=([A-Za-z0-9_-]{11})"/) || [])[1];
+chk(!!heroId, 'the featured card links to one video');
+if (homeCards) {
+  var ids = homeCards.map(function (c) { return (c.href.match(/[A-Za-z0-9_-]{11}$/) || [''])[0]; });
+  chk(ids.every(function (id) { return /^[A-Za-z0-9_-]{11}$/.test(id); }), 'every home card names a video id');
+  chk(new Set(ids).size === ids.length, 'the home grid repeats no video');
+  chk(ids.indexOf(heroId) < 0, 'the featured video is not also a grid card (' + heroId + ')');
+}
 if (bad === '2' && homeCards && homeCards[0]) { homeCards[0].href = 'https://www.youtube.com/shorts/AAAAAAAAAAA'; }
 chk(homeCards && homeCards.length === homeWant.length, 'home page shows ' + homeWant.length + ' cards (' + (homeCards ? homeCards.length : 'no marker pair') + ')');
 homeWant.forEach(function (e, i) {

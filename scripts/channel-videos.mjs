@@ -38,14 +38,10 @@ const HOME_COUNT = 12;
    that script sees, so they are the same six - the newest the channel feed carries. */
 const FOLLOW_COUNT = 6;
 
-/* The one card on the home page that is not from the feed: the motion-graphic
-   explainer, an older long video the page has always carried last. It stays where it
-   is, with its own label instead of a date, so the block keeps the shape it has. */
-const HOME_EXTRA = [{
-  id: 'xdlNpc8Ezm0',
-  title: 'المكنسة شفطها ضعيف؟',
-  meta: 'شرح بالموشن جرافيك',
-}];
+/* The motion-graphic explainer is the featured card at the top of the home page, so it
+   takes no slot in the grid: every card in the grid is a distinct video from the feed,
+   and the page never shows the same video twice. */
+const HOME_EXTRA = [];
 
 function fail(msg) {
   console.error('channel-videos: ' + msg);
@@ -96,7 +92,8 @@ function homeCard(e) {
   return (
     '<a class="v" href="https://www.youtube.com/shorts/' + e.id + '">' +
     '<div class="th" role="img" aria-label="صورة مصغّرة: ' + t + '" ' +
-    'style="background-image:url(https://img.youtube.com/vi/' + e.id + '/hqdefault.jpg)"></div>' +
+    'style="--hq:url(https://img.youtube.com/vi/' + e.id + '/hqdefault.jpg);' +
+    '--sd:url(https://img.youtube.com/vi/' + e.id + '/sddefault.jpg)"></div>' +
     '<div><h3>' + t + '</h3><p>' + (e.meta || e.date) + '</p></div></a>'
   );
 }
@@ -297,7 +294,7 @@ async function main() {
   const proved = verify(entries);
   console.log(
     'channel-videos: ' + entries.length + ' feed entries; home shows ' + proved.home.length +
-    ' (' + proved.home[0].date + ' .. ' + proved.home[proved.home.length - 2].date + ' from the feed, then the explainer), ' +
+    ' (' + proved.home[0].date + ' .. ' + proved.home[proved.home.length - 1].date + ', all from the feed), ' +
     'follow shows ' + proved.follow.length + ' (' + proved.follow[0].date + ' .. ' + proved.follow[proved.follow.length - 1].date + ')'
   );
 }
