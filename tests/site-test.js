@@ -20,7 +20,7 @@ function page() {
 var html = page();
 /* SEO and existing links must survive the redesign */
 ['<link rel="canonical" href="https://bishoynabilanis.github.io/almohandes/">', '<meta property="og:url" content="https://bishoynabilanis.github.io/almohandes/">',
- '<meta name="description" content="قناة وصفحة المهندس', '<meta name="robots" content="index,follow', '<title>المهندس | شرح أعطال الأجهزة المنزلية الكهربائية وطرق إصلاحها</title>',
+ '<meta name="description" content="المهندس: كل شروحات الأعطال في مكان واحد.', '<meta name="robots" content="index,follow', '<title>المهندس | شرح أعطال الأجهزة المنزلية والإلكترونيات الصغيرة وطرق فحصها</title>',
  '<meta property="og:image"', '<html lang="ar" dir="rtl">', 'name="viewport"'].forEach(function (t) { chk(html.indexOf(t) >= 0, 'seo piece kept: ' + t.slice(0, 50)); });
 var ld = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/); var g = null;
 try { g = JSON.parse(ld[1])['@graph']; } catch (e) { }
