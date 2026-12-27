@@ -1,17 +1,17 @@
 {
   "channelId": "UCTI-S-cSVeXYXo2gPYEs6xQ",
   "feed": "https://www.youtube.com/feeds/videos.xml?channel_id=UCTI-S-cSVeXYXo2gPYEs6xQ",
-  "fetchedAt": "2026-12-27T00:47:35.757Z",
+  "fetchedAt": "2026-12-27T16:42:17.108Z",
   "homeCount": 12,
   "followCount": 6,
-  "homeExtra": [
-    {
-      "id": "xdlNpc8Ezm0",
-      "title": "المكنسة شفطها ضعيف؟",
-      "meta": "شرح بالموشن جرافيك"
-    }
-  ],
+  "homeExtra": [],
   "entries": [
+    {
+      "id": "oF1FDOofnkc",
+      "title": "ماكينة الخياطة بتقطع الخيط؟ أربع أسباب وفحص آمن",
+      "published": "2026-12-27T08:00:13+00:00",
+      "date": "2026-12-27"
+    },
     {
       "id": "P3jmYvTTVdw",
       "title": "الميكروويف بيشتغل ومش بيسخّن؟ الديمو مود أو الباب",
@@ -95,12 +95,6 @@
       "title": "المية بقت فاترة في الشتا؟ سخان الغسالة أو الترموستات",
       "published": "2026-12-08T10:00:02+00:00",
       "date": "2026-12-08"
-    },
-    {
-      "id": "fx5YmIogrhM",
-      "title": "غسالة LG بتظهر IE ومش بتاخد مية؟ راجع محبس وخرطوم المية",
-      "published": "2026-12-07T10:00:21+00:00",
-      "date": "2026-12-07"
     }
   ]
 }
