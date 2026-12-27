@@ -49,7 +49,10 @@ function lastChange(file) {
   }
 }
 
-var today = new Date().toISOString().slice(0, 10);
+/* Today in the site's own timezone. The dates here are Dubai dates - the sitemap, the
+   guides and git's committer date are all local - so comparing them with a UTC "today"
+   marked every date between midnight and 04:00 Dubai as being in the future. */
+var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Dubai' }).format(new Date());
 urls.forEach(function (u, i) {
   var rel = u.loc.slice(BASE.length).replace(/\/$/, '');
   var file = rel ? rel + '/index.html' : 'index.html';
