@@ -1,5 +1,5 @@
 /* almohandes home checks. Run: node tests/site-test.js
-   SITE_BAD=1..6 must FAIL (1 canonical gone, 2 a link dropped, 3 time promise added, 4 tiny text, 5 small tap target, 6 low contrast).
+   SITE_BAD=1..7 must FAIL (1 canonical gone, 2 a link dropped, 3 time promise added, 4 tiny text, 5 small tap target, 6 low contrast, 7 a guarantee with an attached preposition).
    Static checks first (SEO, links, content rules, local files, contrast), then a real headless Chrome render at 390, 768 and 1280. */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -14,6 +14,7 @@ function page() {
   if (bad === '4') { s = s.replace('.sub{color:var(--mut);', '.sub{font-size:11px;color:var(--mut);'); }
   if (bad === '5') { s = s.replace('.chips a{min-height:44px', '.chips a{min-height:30px'); }
   if (bad === '6') { s = s.replace('--mut:#a79f92', '--mut:#4a4540'); }
+  if (bad === '7') { s = s.replace('الأمثلة توضيحية', 'بضمان سنة كاملة'); }
   return s;
 }
 var html = page();
@@ -60,8 +61,13 @@ chk(text.indexOf('من برّه') >= 0 && text.indexOf('للفني المؤهل'
    "بمساعدة", so this check rang on every run and stopped meaning anything. The stem is
    matched at the start of a word with its common inflections, which still catches
    "دقيقة" and "ساعة" but not a word that merely contains those letters. */
-var TIME_WORD = /^(?:ال)?(?:دقيق|دقائق|ساع|ساعات|ثوان|ثاني|فورا|فوراً|ضمان|مضمون)/;
-var timeHits = text.replace(/\s+/g, ' ').split(/[^\p{L}\p{M}]+/u).filter(function (w) { return TIME_WORD.test(w); });
+var TIME_WORD = /^(?:و|ف|ب|ل|ك)?(?:ال)?(?:دقيق|دقائق|ساع|ساعات|ثوان|ثاني|فور|ضمان|مضمون)/;
+/* Harakat and tatweel are removed first: the standard spelling of "فورًا" carries the
+   tanwin, and keeping it inside the word would hide the very promise this looks for.
+   The prefix group covers the attached و/ف/ب/ل/ك, so "بضمان" and "بالضمان" are caught
+   the way the old substring check caught them. */
+var timeHits = text.replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/\s+/g, ' ')
+  .split(/[^\p{L}\p{M}]+/u).filter(function (w) { return TIME_WORD.test(w); });
 chk(!timeHits.length, 'no time promise or guarantee words: ' + timeHits.slice(0, 3).join(','));
 chk(!/(<form|<input|<textarea|contenteditable)/i.test(html), 'no free-text input');
 chk(!/https?:\/\/(?!bishoynabilanis|www\.(youtube|facebook|tiktok|instagram|pinterest)\.com|youtube\.com|img\.youtube\.com|almohandes-eg\.blogspot\.com|wa\.me|schema\.org|www\.w3\.org)/.test(html.replace(/xmlns='[^']*'/g, '')), 'no unexpected external host');
