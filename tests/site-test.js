@@ -55,7 +55,14 @@ var follow = (html.match(/rel="noopener me"/g) || []).length; chk(follow === 6, 
 var text = html.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ');
 chk(text.indexOf('الأمثلة توضيحية') >= 0 && text.indexOf('مش توثيق لحالة إصلاح فعلية') >= 0, 'illustrative-examples line present');
 chk(text.indexOf('من برّه') >= 0 && text.indexOf('للفني المؤهل') >= 0, 'external-checks and qualified-technician wording present');
-chk(!/(دقيق|ساع|ثواني|ثانية|فورا|فوراً|ضمان|مضمون)/.test(text.replace(/\s+/g, ' ')), 'no time promise or guarantee words');
+/* Whole words only. A substring test turned the AI-assistance line in the footer -
+   "اتجهّزوا بمساعدة الذكاء الاصطناعي" - into a time promise, because "ساع" sits inside
+   "بمساعدة", so this check rang on every run and stopped meaning anything. The stem is
+   matched at the start of a word with its common inflections, which still catches
+   "دقيقة" and "ساعة" but not a word that merely contains those letters. */
+var TIME_WORD = /^(?:ال)?(?:دقيق|دقائق|ساع|ساعات|ثوان|ثاني|فورا|فوراً|ضمان|مضمون)/;
+var timeHits = text.replace(/\s+/g, ' ').split(/[^\p{L}\p{M}]+/u).filter(function (w) { return TIME_WORD.test(w); });
+chk(!timeHits.length, 'no time promise or guarantee words: ' + timeHits.slice(0, 3).join(','));
 chk(!/(<form|<input|<textarea|contenteditable)/i.test(html), 'no free-text input');
 chk(!/https?:\/\/(?!bishoynabilanis|www\.(youtube|facebook|tiktok|instagram|pinterest)\.com|youtube\.com|img\.youtube\.com|almohandes-eg\.blogspot\.com|wa\.me|schema\.org|www\.w3\.org)/.test(html.replace(/xmlns='[^']*'/g, '')), 'no unexpected external host');
 /* local files exist */
