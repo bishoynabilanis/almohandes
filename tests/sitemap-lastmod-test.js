@@ -13,9 +13,14 @@
    It needs the repository's history, so a shallow clone must fetch it first
    (actions/checkout with fetch-depth: 0).
 
-   LASTMOD_BAD=1..3 must FAIL
+   The two repair guides also show that date to the reader, because advice about a
+   machine is only as useful as it is current. The visible line must be the same day
+   as the sitemap and the commit, so the three cannot drift apart.
+
+   LASTMOD_BAD=1..4 must FAIL
      (1 a date older than the last change, 2 a date newer than the last change,
-      3 a page listed without a lastmod). */
+      3 a page listed without a lastmod, 4 a visible review date that is not the
+      sitemap date). */
 'use strict';
 var fs = require('fs'), path = require('path'), cp = require('child_process');
 var root = path.join(__dirname, '..'), bad = process.env.LASTMOD_BAD, fails = 0, n = 0;
@@ -62,6 +67,22 @@ urls.forEach(function (u, i) {
   if (bad === '2' && i === 0) want = '2026-12-31';
   if (bad === '3' && i === 1) want = '';
   chk(u.lastmod === want, u.loc + ': lastmod ' + u.lastmod + ' is the day ' + file + ' last changed (' + real + ')');
+});
+
+/* The reader sees the same date the sitemap and git agree on. */
+var REVISED = ['washer-not-draining', 'kettle-not-heating'];
+REVISED.forEach(function (p) {
+  var file = p + '/index.html', body = fs.readFileSync(path.join(root, file), 'utf8');
+  var m = body.match(/<p class="rev">[^<]*<time datetime="(\d{4}-\d{2}-\d{2})"/);
+  chk(!!m, p + ': the page tells the reader when it was last reviewed');
+  if (!m) return;
+  var shown = m[1];
+  if (bad === '4' && p === REVISED[0]) shown = '2026-01-01';
+  var entry = urls.filter(function (x) { return x.loc === BASE + p + '/'; })[0];
+  chk(!!entry, p + ': is listed in the sitemap');
+  if (entry) chk(shown === entry.lastmod, p + ': the visible review date is the sitemap lastmod (' + shown + ' vs ' + entry.lastmod + ')');
+  var real = lastChange(file);
+  chk(!!real && shown === real, p + ': the visible review date is the day the page last changed (' + shown + ' vs ' + real + ')');
 });
 
 console.log('sitemap-lastmod-test ' + (fails ? 'FAIL ' + fails + ' of ' + n : 'PASS ' + n + ' checks'));
