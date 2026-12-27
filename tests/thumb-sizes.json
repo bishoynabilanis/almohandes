@@ -1,0 +1,96 @@
+{
+ "note": "YouTube images the home page references. Written by scripts/thumbs.mjs; tests/thumbs-test.js checks the page against it without a network.",
+ "images": [
+  {
+   "url": "https://img.youtube.com/vi/-ZZIGninQsk/sddefault.jpg",
+   "status": 200,
+   "bytes": 55211,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/6sQOMQ-QEkA/sddefault.jpg",
+   "status": 200,
+   "bytes": 53070,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/8p_VjyGKJJc/sddefault.jpg",
+   "status": 200,
+   "bytes": 61589,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/BOI6NSGf2XI/sddefault.jpg",
+   "status": 200,
+   "bytes": 57829,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/FDwSb_c272E/sddefault.jpg",
+   "status": 200,
+   "bytes": 64399,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/Gk4owJAdnCg/sddefault.jpg",
+   "status": 200,
+   "bytes": 60380,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/MRgFWsCbKnw/sddefault.jpg",
+   "status": 200,
+   "bytes": 63198,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/P3jmYvTTVdw/sddefault.jpg",
+   "status": 200,
+   "bytes": 29258,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/WQXcWszI6Lc/sddefault.jpg",
+   "status": 200,
+   "bytes": 28060,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/lIh2CIfYn9U/sddefault.jpg",
+   "status": 200,
+   "bytes": 30446,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/qCQUfoQhWBI/sddefault.jpg",
+   "status": 200,
+   "bytes": 65211,
+   "width": 640,
+   "height": 480
+  },
+  {
+   "url": "https://img.youtube.com/vi/xdlNpc8Ezm0/maxresdefault.jpg",
+   "status": 200,
+   "bytes": 264128,
+   "width": 1280,
+   "height": 720
+  },
+  {
+   "url": "https://img.youtube.com/vi/xdlNpc8Ezm0/sddefault.jpg",
+   "status": 200,
+   "bytes": 94303,
+   "width": 640,
+   "height": 480
+  }
+ ]
+}
