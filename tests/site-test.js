@@ -1,6 +1,6 @@
 /* almohandes home checks. Run: node tests/site-test.js
    SITE_BAD=1..8 must FAIL (1 canonical gone, 2 a link dropped, 3 time promise added, 4 tiny text, 5 small tap target, 6 low contrast, 7 a guarantee with an attached preposition, 8 a share title that disagrees with og:title,
-   9 a share image that disagrees with og:image).
+   9 a share image that disagrees with og:image, 10 the Facebook page link back to a share URL).
    Static checks first (SEO, links, content rules, local files, contrast), then a real headless Chrome render at 390, 768 and 1280. */
 'use strict';
 var http = require('http'), fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -18,6 +18,7 @@ function page() {
   if (bad === '7') { s = s.replace('الأمثلة توضيحية', 'بضمان سنة كاملة'); }
   if (bad === '8') { s = s.replace('<meta name="twitter:title" content="', '<meta name="twitter:title" content="X'); }
   if (bad === '9') { s = s.replace('<meta name="twitter:image" content="https://img.youtube.com/vi/xdlNpc8Ezm0/maxresdefault.jpg">', '<meta name="twitter:image" content="https://img.youtube.com/vi/xdlNpc8Ezm0/hqdefault.jpg">'); }
+  if (bad === '10') { s = s.replace(/https:\/\/www\.facebook\.com\/BishoyNabilEng/g, 'https://www.facebook.com/share/1G97dGe5D9/'); }
   return s;
 }
 var html = page();
@@ -47,13 +48,18 @@ chk(items.length === cards.length && items.every(function (e, i) {
 var seen = {};
 items.forEach(function (e) { seen[e.url] = (seen[e.url] || 0) + 1; });
 chk(Object.keys(seen).length === cards.length && Object.keys(seen).every(function (u) { return seen[u] === 1; }), 'JSON-LD: every card link appears exactly once');
-['https://www.youtube.com/@BishoyNabil-Eng', 'https://www.facebook.com/share/1G97dGe5D9/', 'https://www.tiktok.com/@bishoy.nabil80', 'https://www.instagram.com/almohandes.homecare/', 'https://www.pinterest.com/bishoyn023/', 'https://almohandes-eg.blogspot.com/',
+['https://www.youtube.com/@BishoyNabil-Eng', 'https://www.facebook.com/BishoyNabilEng', 'https://www.tiktok.com/@bishoy.nabil80', 'https://www.instagram.com/almohandes.homecare/', 'https://www.pinterest.com/bishoyn023/', 'https://almohandes-eg.blogspot.com/',
  'https://www.youtube.com/watch?v=xdlNpc8Ezm0', 'washer-not-draining/', 'kettle-not-heating/'].forEach(function (u) { chk(html.indexOf('href="' + u) >= 0, 'link kept: ' + u); });
 /* The video cards are no longer written by hand: scripts/channel-videos.mjs fills them
    from the channel feed, so the kettle and washer videos stopped being cards here the
    day the feed's newest twelve did not include them. Their guide pages, and the videos
    on them, are still linked above. tests/videos-test.js proves the cards match the feed. */
 chk(html.indexOf('sub_confirmation=1') >= 0, 'subscribe bar link kept');
+/* The Facebook link is the page itself, not a share URL that redirects to it with
+   tracking parameters. The same address is what the entity declaration names. */
+chk(html.indexOf('facebook.com/share/') < 0, 'no Facebook share link on the page');
+chk(html.indexOf('href="https://www.facebook.com/BishoyNabilEng"') >= 0, 'the Facebook link is the page address');
+chk(/"sameAs":\[[^\]]*"https:\/\/www\.facebook\.com\/BishoyNabilEng"/.test(html), 'sameAs names the Facebook page, not a share link');
 chk(html.indexOf('<meta name="twitter:card" content="summary_large_image">') >= 0, 'share card type declared');
 ['title', 'description', 'image'].forEach(function (k) {
   var tw = (html.match(new RegExp('<meta name="twitter:' + k + '" content="([^"]*)">')) || [])[1];
