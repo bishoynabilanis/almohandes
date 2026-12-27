@@ -6,15 +6,29 @@
    against that snapshot: same rows, same order, and a date on every row - the date is
    what makes the block's "الأحدث فوق" claim checkable, so a row without one fails.
 
-   BLOG_BAD=1..3 must FAIL
+   Every page also declares that same feed, so a reader can subscribe to what the block
+   shows rather than having to find the blog.
+
+   BLOG_BAD=1..5 must FAIL
      (1 a row without its date, 2 two rows out of order, 3 a row that does not point at
-      the blog). */
+      the blog, 4 a page that declares no feed, 5 a feed link pointing somewhere else). */
 'use strict';
 var fs = require('fs'), path = require('path');
 var root = path.join(__dirname, '..'), bad = process.env.BLOG_BAD, fails = 0, n = 0;
 function chk(c, m) { n++; if (!c) { fails++; console.log('FAIL: ' + m); } }
 
 var page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+/* Every page points at the feed the block is built from. */
+var FEED = 'https://almohandes-eg.blogspot.com/feeds/posts/default';
+var FEED_LINK = '<link rel="alternate" type="application/atom+xml" title="مقالات المهندس" href="' + FEED + '">';
+['index.html', 'washer-not-draining/index.html', 'kettle-not-heating/index.html', 'follow/index.html', '404.html'].forEach(function (p) {
+  var s = fs.readFileSync(path.join(root, p), 'utf8');
+  if (bad === '4' && p === 'follow/index.html') s = s.replace(FEED_LINK, '');
+  if (bad === '5') s = s.replace('href="' + FEED + '"', 'href="https://almohandes-eg.blogspot.com/feeds/posts/summary"');
+  chk(s.indexOf(FEED_LINK) >= 0, p + ': declares the blog feed for readers');
+  var all = (s.match(/<link rel="alternate"[^>]*>/g) || []);
+  chk(all.length === 1, p + ': declares exactly one alternate feed (' + all.length + ')');
+});
 var snap = JSON.parse(fs.readFileSync(path.join(root, 'tests', 'blog-posts.json'), 'utf8'));
 var START = '<!-- blog:start -->', END = '<!-- blog:end -->';
 chk(page.indexOf(START) >= 0 && page.indexOf(END) > page.indexOf(START), 'the block has its markers');
