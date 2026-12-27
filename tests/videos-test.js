@@ -29,7 +29,7 @@ function cards(html) {
     var inner = m[3];
     var title = (inner.match(/<h3>([^<]*)<\/h3>/) || [])[1];
     var meta = (inner.match(/<p>([^<]*)<\/p>/) || [])[1];
-    var thumb = (inner.match(/background-image:url\((https:\/\/[^)]+)\)/) || [])[1];
+    var thumb = (inner.match(/--hq:url\((https:\/\/[^)]+)\)/) || inner.match(/background-image:url\((https:\/\/[^)]+)\)/) || [])[1];
     var alt = (inner.match(/aria-label="([^"]*)"/) || [])[1];
     out.push({ href: m[1], attrs: m[2], title: title, meta: meta, thumb: thumb, alt: alt });
   }
@@ -89,7 +89,7 @@ homeWant.forEach(function (e, i) {
   chk(c.href === 'https://www.youtube.com/shorts/' + e.id, 'home card ' + (i + 1) + ' links ' + e.id);
   chk(c.title === e.title, 'home card ' + (i + 1) + ' carries the title of ' + e.id);
   chk(c.meta === want, 'home card ' + (i + 1) + ' carries ' + want);
-  chk(c.thumb === 'https://img.youtube.com/vi/' + e.id + '/sddefault.jpg', 'home card ' + (i + 1) + ' thumbnails ' + e.id + ' at sddefault');
+  chk(c.thumb === 'https://img.youtube.com/vi/' + e.id + '/hqdefault.jpg', 'home card ' + (i + 1) + ' thumbnails ' + e.id + ' at hqdefault');
   chk(c.alt === 'صورة مصغّرة: ' + e.title, 'home card ' + (i + 1) + ' names its thumbnail for a screen reader');
 });
 
