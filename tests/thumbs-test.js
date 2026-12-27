@@ -31,7 +31,7 @@ var images = snap.images.map(function (i) { return Object.assign({}, i); });
 if (bad === '1') html = html.replace('.v .th{background-image:var(--hq)}', '.v .th{background-image:var(--sd)}');
 if (bad === '2') html = html.replace(/;--sd:url\(https:\/\/img\.youtube\.com\/vi\/[A-Za-z0-9_-]+\/sddefault\.jpg\)/, '');
 if (bad === '3' && images[0]) images[0].status = 404;
-if (bad === '4') html = html.replace('@media(min-width:480px){.feat .t{background-image:var(--mx)}}', '@media(min-width:480px){.feat .t{background-image:var(--sd)}}');
+if (bad === '4') html = html.replace('@media(min-width:480px){.feat .t{background-image:var(--mx,var(--sd))}}', '@media(min-width:480px){.feat .t{background-image:var(--sd)}}');
 
 function refs(h) {
   var out = {}, re = /https:\/\/(?:img\.youtube\.com|i\.ytimg\.com)\/vi\/[A-Za-z0-9_-]+\/([a-z]+)\.jpg/g, m;
@@ -79,9 +79,16 @@ ft.forEach(function (d) {
   chk(d.indexOf('background-image') < 0, 'featured card lets the CSS choose the size');
 });
 chk(html.indexOf('.v .th{background-image:var(--hq)}') >= 0, 'cards start on hqdefault');
-chk(html.indexOf('@media(min-width:880px){.v .th{background-image:var(--sd)}}') >= 0, 'cards move to sddefault from 880px');
+chk(html.indexOf('@media(min-width:880px){.v .th{background-image:var(--sd,var(--hq))}}') >= 0, 'cards move to sddefault from 880px, falling back to hqdefault');
 chk(html.indexOf('.feat .t{background-image:var(--sd)}') >= 0, 'the featured card starts on sddefault');
-chk(html.indexOf('@media(min-width:480px){.feat .t{background-image:var(--mx)}}') >= 0, 'the featured card moves to maxresdefault from 480px');
+chk(html.indexOf('@media(min-width:480px){.feat .t{background-image:var(--mx,var(--sd))}}') >= 0, 'the featured card moves to maxresdefault from 480px, falling back to sddefault');
+
+/* A card that lost its larger size must still render: the fallback in the var() is
+   what keeps it from showing an empty box. */
+var noSd = html.replace(/;--sd:url\(https:\/\/img\.youtube\.com\/vi\/[A-Za-z0-9_-]+\/sddefault\.jpg\)/, '');
+chk(noSd !== html, 'a card without its sddefault was produced for the fallback check');
+var noMx = html.replace(/;--mx:url\(https:\/\/img\.youtube\.com\/vi\/[A-Za-z0-9_-]+\/maxresdefault\.jpg\)/, '');
+chk(noMx.indexOf('background-image:var(--mx,var(--sd))') >= 0, 'the featured card falls back to sddefault when maxres is missing');
 
 /* what the page actually applies at each width */
 var PROBE = "<script>setTimeout(function(){var c=getComputedStyle(document.querySelector('.v .th')).backgroundImage,f=getComputedStyle(document.querySelector('.feat .t')).backgroundImage;" +
