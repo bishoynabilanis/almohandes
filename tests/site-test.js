@@ -44,7 +44,11 @@ var seen = {};
 items.forEach(function (e) { seen[e.url] = (seen[e.url] || 0) + 1; });
 chk(Object.keys(seen).length === cards.length && Object.keys(seen).every(function (u) { return seen[u] === 1; }), 'JSON-LD: every card link appears exactly once');
 ['https://www.youtube.com/@BishoyNabil-Eng', 'https://www.facebook.com/share/1G97dGe5D9/', 'https://www.tiktok.com/@bishoy.nabil80', 'https://www.instagram.com/almohandes.homecare/', 'https://www.pinterest.com/bishoyn023/', 'https://almohandes-eg.blogspot.com/',
- 'https://www.youtube.com/watch?v=xdlNpc8Ezm0', 'https://www.youtube.com/shorts/1Fuf-yl8mB4', 'https://www.youtube.com/shorts/nOTtHZrgjL4', 'washer-not-draining/', 'kettle-not-heating/'].forEach(function (u) { chk(html.indexOf('href="' + u) >= 0, 'link kept: ' + u); });
+ 'https://www.youtube.com/watch?v=xdlNpc8Ezm0', 'washer-not-draining/', 'kettle-not-heating/'].forEach(function (u) { chk(html.indexOf('href="' + u) >= 0, 'link kept: ' + u); });
+/* The video cards are no longer written by hand: scripts/channel-videos.mjs fills them
+   from the channel feed, so the kettle and washer videos stopped being cards here the
+   day the feed's newest twelve did not include them. Their guide pages, and the videos
+   on them, are still linked above. tests/videos-test.js proves the cards match the feed. */
 chk(html.indexOf('sub_confirmation=1') >= 0, 'subscribe bar link kept');
 var follow = (html.match(/rel="noopener me"/g) || []).length; chk(follow === 6, 'six follow links with rel=me (found ' + follow + ')');
 /* content rules */
