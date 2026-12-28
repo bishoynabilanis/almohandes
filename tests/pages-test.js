@@ -1,6 +1,6 @@
 /* almohandes inner pages (washer, kettle). Run: node tests/pages-test.js
    PAGES_BAD=1..7 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path, 7 a share title that disagrees with og:title, 8 the Facebook link back on a share URL,
-   9 the body font no longer preloaded).
+   9 the body font no longer preloaded, 10 the og:video tag gone, 11 og:video:secure_url on a different host).
    Content check: the visible article text and the head above the first <style> (title, description, canonical, og/robots, JSON-LD) must equal the pre-redesign pages (hashes in tests/pages-fixture.json).
    Render: real headless Chrome in an iframe at the exact width (390, 768, 1280). */
 'use strict';
@@ -22,6 +22,8 @@ function page(p) {
   if (bad === '7') { s = s.replace('<meta name="twitter:title" content="', '<meta name="twitter:title" content="X'); }
   if (bad === '8') { s = s.replace(/https:\/\/www\.facebook\.com\/BishoyNabilEng/g, 'https://www.facebook.com/share/1G97dGe5D9/'); }
   if (bad === '9') { s = s.replace('<link rel="preload" as="font" type="font/woff" href="/almohandes/fonts/kufi-regular.woff" crossorigin>', ''); }
+  if (bad === '10') { s = s.replace(/<meta property="og:video" content="[^"]*">/, ''); }
+  if (bad === '11') { s = s.replace(/<meta property="og:video:secure_url" content="https:\/\/www\.youtube\.com/, '<meta property="og:video:secure_url" content="https://www.youtube-nocookie.com'); }
   return s;
 }
 /* A page's fixture may name blocks that were added on purpose after the hash was
@@ -45,6 +47,12 @@ function stripOgImage(h, url) {
 /* The share tags are declared from the page's own og values, so they are stripped
    before the head hash: the hash still proves every other head byte is untouched,
    and the checks below prove the twitter tags equal the og ones. */
+/* The share video tags are declared from the page's own video id, so they are stripped
+   before the head hash for the same reason as og:image: the hash still proves every other
+   head byte is untouched, and the checks below prove the tags name this page's video. */
+function stripVideo(h) {
+  return h.replace(/<meta property="og:video(?::[a-z_]+)?" content="[^"]*">/g, '');
+}
 function stripTwitter(h) {
   return h.replace(/<meta name="twitter:[^"]*" content="[^"]*">/g, '');
 }
@@ -60,6 +68,7 @@ function normalize(h, p) {
     h = stripVideoEntry(h, VIDEO[p]);
   }
   if (fx[p].ogImage) h = stripOgImage(h, fx[p].ogImage);
+  h = stripVideo(h);
   h = stripTwitter(h);
   h = stripIcons(h);
   return h;
@@ -83,6 +92,10 @@ PAGES.forEach(function (p) {
   chk(vo.indexOf('"embedUrl"') >= 0 && vo.indexOf('/embed/' + vid) >= 0, p + ': VideoObject names the same video');
   if (fx[p].videoLink) chk(h.indexOf('href="https://www.youtube.com/watch?v=' + vid + '"') >= 0, p + ': direct link to the same video');
   if (fx[p].ogImage) chk(h.indexOf('<meta property="og:image" content="' + fx[p].ogImage + '">') >= 0, p + ': share image is the page video, and only once');
+  chk(h.indexOf('<meta property="og:video" content="https://www.youtube.com/embed/' + vid + '">') >= 0, p + ': share video is the page video');
+  chk(h.indexOf('<meta property="og:video:secure_url" content="https://www.youtube.com/embed/' + vid + '">') >= 0, p + ': secure share video is the same host and the same video');
+  chk(h.indexOf('<meta property="og:video:type" content="text/html">') >= 0, p + ': share video type declared');
+  chk(/<meta property="og:video:width" content="1280"><meta property="og:video:height" content="720">/.test(h), p + ': share video size declared');
   chk(h.indexOf('<meta name="twitter:card" content="summary_large_image">') >= 0, p + ': share card type declared');
   ['title', 'description', 'image'].forEach(function (k) {
     var tw = (h.match(new RegExp('<meta name="twitter:' + k + '" content="([^"]*)">')) || [])[1];

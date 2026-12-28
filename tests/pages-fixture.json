@@ -1,6 +1,6 @@
 {
   "washer-not-draining": {
-    "head": "28a187f0ecf77e40875c9beeb989d872d659c912",
+    "head": "5ffdf4785c76aee88c0098eaf0ab19e748d989cd",
     "main": "082ba9a12ccdee138eb9a02407da0746e8fe7484",
     "ignore": [
       "video"
@@ -9,7 +9,7 @@
     "ogImage": "https://img.youtube.com/vi/nOTtHZrgjL4/maxresdefault.jpg"
   },
   "kettle-not-heating": {
-    "head": "713b955f9ade6e93fdebd67fa34a865a97fd85d6",
+    "head": "17c4fe1174bd74c4019aa9c46011714f9f6b97c7",
     "main": "2d4f9eb3db939d3af83941401c4a19917880c56c",
     "ogImage": "https://img.youtube.com/vi/1Fuf-yl8mB4/maxresdefault.jpg",
     "videoLink": true
