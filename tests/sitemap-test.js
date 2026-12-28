@@ -30,6 +30,12 @@ function field(block, name) {
   return m ? m[1].replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"') : '';
 }
 
+/* PT39S / PT1M15S / PT1H2M3S -> seconds; null when it is not that shape. */
+function isoSeconds(d) {
+  var m = d.match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/);
+  if (!m) return null;
+  return (+(m[1] || 0)) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0));
+}
 Object.keys(entries).forEach(function (loc) {
   var file = pageFile(loc);
   chk(fs.existsSync(file), loc + ': page exists');
@@ -52,10 +58,30 @@ Object.keys(entries).forEach(function (loc) {
   chk(field(block, 'video:title') === page.name, loc + ': video:title equals the page VideoObject name');
   chk(field(block, 'video:description') === page.description, loc + ': video:description equals the page VideoObject description');
   chk(field(block, 'video:thumbnail_loc') === page.thumbnailUrl, loc + ': video:thumbnail_loc equals the page VideoObject thumbnailUrl');
+  // duration: the page states it as an ISO 8601 duration, the sitemap as whole seconds
+  var iso = (vo.match(/"duration":\s*"([^"]*)"/) || [])[1] || '';
+  chk(iso !== '', loc + ': page VideoObject has duration');
+  var secs = isoSeconds(iso);
+  chk(secs !== null, loc + ': VideoObject duration is an ISO 8601 duration (' + iso + ')');
+  var sdur = field(block, 'video:duration');
+  chk(sdur === String(secs), loc + ': video:duration equals the page VideoObject duration (' + secs + 's)');
+  chk(/^[0-9]+$/.test(sdur) && +sdur >= 1 && +sdur <= 28800, loc + ': video:duration is whole seconds within 1..28800 (' + sdur + ')');
   var pub = field(block, 'video:publication_date');
   chk(pub === page.uploadDate, loc + ': video:publication_date equals the page VideoObject uploadDate');
   // W3C datetime with a zone, as the video sitemap format requires
   chk(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/.test(pub), loc + ': publication_date is a zoned ISO 8601 date-time (' + pub + ')');
+});
+
+/* Structural guard on every video entry, independent of the page comparison above:
+   the tag is there, it is a usable whole-second length, and it sits before the
+   publication date the way Google's example orders the block. */
+var vidBlocks = xml.match(/<video:video>[\s\S]*?<\/video:video>/g) || [];
+chk(vidBlocks.length > 0, 'the sitemap declares video entries (' + vidBlocks.length + ')');
+vidBlocks.forEach(function (b, i) {
+  var d = field(b, 'video:duration');
+  chk(/^[0-9]+$/.test(d) && +d >= 1 && +d <= 28800, 'video entry ' + (i + 1) + ': has a whole-second video:duration within 1..28800 (' + d + ')');
+  var di = b.indexOf('<video:duration>'), pi = b.indexOf('<video:publication_date>');
+  chk(di >= 0 && pi >= 0 && di < pi, 'video entry ' + (i + 1) + ': video:duration sits before video:publication_date');
 });
 
 // the two fault pages are the ones with a public embedded video today

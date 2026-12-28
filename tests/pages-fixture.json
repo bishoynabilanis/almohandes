@@ -9,8 +9,11 @@
     "ogImage": "https://img.youtube.com/vi/nOTtHZrgjL4/maxresdefault.jpg"
   },
   "kettle-not-heating": {
-    "head": "17c4fe1174bd74c4019aa9c46011714f9f6b97c7",
-    "main": "2d4f9eb3db939d3af83941401c4a19917880c56c",
+    "head": "6ec66a8f962eb81008644711c7f2a7e1b0100507",
+    "main": "078f0d3a5faacbcb2ca54eeef1d56e3590126525",
+    "ignore": [
+      "video"
+    ],
     "ogImage": "https://img.youtube.com/vi/1Fuf-yl8mB4/maxresdefault.jpg",
     "videoLink": true
   }
