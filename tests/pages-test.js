@@ -1,5 +1,5 @@
 /* almohandes inner pages (washer, kettle). Run: node tests/pages-test.js
-   PAGES_BAD=1..7 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path, 7 a share title that disagrees with og:title, 8 the Facebook link back on a share URL,
+   PAGES_BAD=1..11 must FAIL (1 a safety word changed, 2 canonical gone, 3 tiny text, 4 small tap target, 5 low contrast, 6 broken font path, 7 a share title that disagrees with og:title, 8 the Facebook link back on a share URL,
    9 the body font no longer preloaded, 10 the og:video tag gone, 11 og:video:secure_url on a different host).
    Content check: the visible article text and the head above the first <style> (title, description, canonical, og/robots, JSON-LD) must equal the pre-redesign pages (hashes in tests/pages-fixture.json).
    Render: real headless Chrome in an iframe at the exact width (390, 768, 1280). */
@@ -86,6 +86,11 @@ PAGES.forEach(function (p) {
   var main = hn.split('<main>')[1].split('</main>')[0];
   chk(sha(main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) === fx[p].main, p + ': article text unchanged');
   chk(h.indexOf('<link rel="canonical" href="https://bishoynabilanis.github.io/almohandes/' + p + '/">') >= 0, p + ': canonical');
+  /* The follow page is linked from the page's bottom block, outside <main>: the link
+     must be there, and it must stay out of the article so the text hash above keeps
+     describing the same article (idea 255). */
+  chk(h.indexOf('<a href="../follow/">تابع جديد الأعطال والحلول</a>') >= 0, p + ': links to the follow page');
+  chk((hn.split('</main>')[1] || '').indexOf('href="../follow/"') >= 0, p + ': the follow link sits outside <main>');
   var vid = VIDEO[p];
   chk(h.indexOf('id="video"') >= 0 && h.indexOf('https://www.youtube.com/embed/' + vid) >= 0, p + ': the fault video is embedded (' + vid + ')');
   var vo = (h.match(/\{[^{}]*"@type":\s*"VideoObject"[^{}]*\}/) || [''])[0];
