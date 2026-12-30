@@ -82,9 +82,19 @@ PAGES.forEach(function (p) {
   /* The hash covers the head up to the first <style> - the title, the description, the
      canonical, og/robots and the JSON-LD - not the stylesheet below it, and not the
      twitter tags or the page's own og:image, which are stripped above. */
-  chk(sha(pre) === fx[p].head, p + ': head above the first <style> unchanged');
   var main = hn.split('<main>')[1].split('</main>')[0];
-  chk(sha(main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()) === fx[p].main, p + ': article text unchanged');
+  var mainHash = sha(main.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
+  /* PAGES_FIXTURE_UPDATE=1 records the current hashes instead of comparing them, for the
+     times a head change is meant to land (a date added to the JSON-LD). Run it, read the
+     diff of tests/pages-fixture.json, and commit that with the page change it belongs to. */
+  if (process.env.PAGES_FIXTURE_UPDATE === '1') {
+    fx[p].head = sha(pre);
+    fx[p].main = mainHash;
+    fs.writeFileSync(path.join(__dirname, 'pages-fixture.json'), JSON.stringify(fx, null, 2) + '\n');
+    console.log('recorded ' + p + ': head ' + fx[p].head.slice(0, 8) + ', text ' + mainHash.slice(0, 8));
+  }
+  chk(process.env.PAGES_FIXTURE_UPDATE === '1' || sha(pre) === fx[p].head, p + ': head above the first <style> unchanged');
+  chk(process.env.PAGES_FIXTURE_UPDATE === '1' || mainHash === fx[p].main, p + ': article text unchanged');
   chk(h.indexOf('<link rel="canonical" href="https://bishoynabilanis.github.io/almohandes/' + p + '/">') >= 0, p + ': canonical');
   /* The follow page is linked from the page's bottom block, outside <main>: the link
      must be there, and it must stay out of the article so the text hash above keeps
